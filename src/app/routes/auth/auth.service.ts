@@ -49,8 +49,20 @@ export const createUser = async (input: RegisterInput): Promise<RegisteredUser> 
     throw new HttpException(422, { errors: { username: ["can't be blank"] } });
   }
 
+  if (username.length < 3 || username.length > 20) {
+    throw new HttpException(422, {
+      errors: { username: ['must be between 3 and 20 characters'] },
+    });
+  }
+
   if (!password) {
     throw new HttpException(422, { errors: { password: ["can't be blank"] } });
+  }
+
+  if (bio?.length > 300) {
+    throw new HttpException(422, {
+      errors: { bio: ['must be at most 300 characters'] },
+    });
   }
 
   await checkUserUniqueness(email, username);
@@ -151,6 +163,18 @@ export const getCurrentUser = async (id: number) => {
 export const updateUser = async (userPayload: any, id: number) => {
   const { email, username, password, image, bio } = userPayload;
   let hashedPassword;
+
+  if (bio?.length > 300) {
+    throw new HttpException(422, {
+      errors: { bio: ['must be at most 300 characters'] },
+    });
+  }
+
+  if (username !== undefined && (username.length < 3 || username.length > 20)) {
+    throw new HttpException(422, {
+      errors: { username: ['must be between 3 and 20 characters'] },
+    });
+  }
 
   if (password) {
     hashedPassword = await bcrypt.hash(password, 10);
