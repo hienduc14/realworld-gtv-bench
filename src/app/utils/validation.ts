@@ -34,7 +34,32 @@ export const validateCommentBody = (body: unknown): void => {
   validateLength('body', body, 1, 2000);
 };
 
-export const validatePassword = (password: unknown): void => {
+// Accepts only absolute http:// or https:// URLs with a host.
+export const isHttpUrl = (value: unknown): boolean => {
+  if (typeof value !== 'string') {
+    return false;
+  }
+
+  try {
+    const url = new URL(value.trim());
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.hostname !== '';
+  } catch {
+    return false;
+  }
+};
+
+// Empty values are left to the caller (they are ignored, as before).
+export const validateImage = (image: unknown): void => {
+  if (image === undefined || image === null || image === '') {
+    return;
+  }
+
+  if (!isHttpUrl(image)) {
+    fail('image', 'must be a valid http(s) URL');
+  }
+};
+
+export const validatePassword =(password: unknown): void => {
   validateLength('password', password, 8, Number.POSITIVE_INFINITY);
 
   if (!/\d/.test(password as string)) {

@@ -2,7 +2,7 @@ import * as bcrypt from 'bcryptjs';
 import { RegisterInput } from './register-input.model';
 import prisma from '../../../prisma/prisma-client';
 import HttpException from '../../models/http-exception.model';
-import { validatePassword } from '../../utils/validation';
+import { validateImage, validatePassword } from '../../utils/validation';
 import { RegisteredUser } from './registered-user.model';
 import generateToken from './token.utils';
 import { User } from './user.model';
@@ -37,7 +37,7 @@ const checkUserUniqueness = async (email: string, username: string) => {
 };
 
 export const createUser = async (input: RegisterInput): Promise<RegisteredUser> => {
-  const email = input.email?.trim();
+  const email = input.email?.trim().toLowerCase();
   const username = input.username?.trim();
   const password = input.password?.trim();
   const { image, bio, demo } = input;
@@ -55,6 +55,7 @@ export const createUser = async (input: RegisterInput): Promise<RegisteredUser> 
   }
 
   validatePassword(password);
+  validateImage(image);
 
   await checkUserUniqueness(email, username);
 
@@ -85,7 +86,7 @@ export const createUser = async (input: RegisterInput): Promise<RegisteredUser> 
 };
 
 export const login = async (userPayload: any) => {
-  const email = userPayload.email?.trim();
+  const email = userPayload.email?.trim().toLowerCase();
   const password = userPayload.password?.trim();
 
   if (!email) {
@@ -152,8 +153,11 @@ export const getCurrentUser = async (id: number) => {
 };
 
 export const updateUser = async (userPayload: any, id: number) => {
-  const { email, username, password, image, bio } = userPayload;
+  const { username, password, image, bio } = userPayload;
+  const email = typeof userPayload.email === 'string' ? userPayload.email.trim().toLowerCase() : undefined;
   let hashedPassword;
+
+  validateImage(image);
 
   if (password) {
     validatePassword(password);
